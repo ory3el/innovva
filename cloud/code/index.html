@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Innovva Code</title>
+
+  <!-- Evita o "flash" de tema errado: usa as mesmas preferências do aCloud (cloudbox.prefs) -->
+  <script>
+    try {
+      var p = JSON.parse(localStorage.getItem("cloudbox.prefs")) || {};
+      var dark = p.theme === "dark" || (p.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    } catch (e) {}
+  </script>
+
+  <!-- Caminhos absolutos: a página funciona em /cloud/code e em /cloud/code/ -->
+  <link rel="stylesheet" href="/cloud/styles.css">
+  <link rel="stylesheet" href="/cloud/code/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" id="favicon" type="image/png" sizes="512x512" href="/cloud/files/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Login / cadastro: mesma estrutura do aCloud (os ids são usados por /files/scripts/login.js) -->
+<div id="login" class="login" hidden>
+  <div class="card">
+    <div id="loginMain">
+      <span class="logo" style="justify-self:center;">
+        <i><span class="fa-solid fa-code" aria-hidden="true"></span></i>
+        <span class="appName">Innovva Code</span>
+      </span>
+
+      <h1 style="font-size:1.5rem">Faça login <span>ou crie uma conta</span></h1>
+      <p class="muted">Entre na sua conta Innovva para acessar seus repositórios.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="inputs">
+          <p class="inputTitle"><label for="email">E-mail</label></p>
+          <input id="email" type="email" placeholder="seu@email.com" autocomplete="email" aria-label="E-mail">
+
+          <p class="inputTitle">
+            <label for="password">Senha</label>
+            <button id="forgotPasswordBtn" type="button">Esqueceu a senha?</button>
+          </p>
+          <input id="password" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
+        </div>
+
+        <button class="btn p loginBtn authPrimary" id="signInBtn" type="submit">Entrar</button>
+      </form>
+
+      <button class="btn p googleBtn" id="googleBtn" type="button">
+        <i class="fa-brands fa-google"></i>
+        <span>Continuar com o Google</span>
+      </button>
+
+      <button class="btn p facebookBtn" id="facebookBtn" type="button">
+        <i class="fa-brands fa-facebook-f"></i>
+        <span>Continuar com o Facebook</span>
+      </button>
+
+      <p id="cfgWarn" class="muted" role="status" style="font-size:.85rem">
+        Ao continuar, você confirma estar de acordo com os Termos de Uso e a Política de Privacidade da Innovva.
+      </p>
+
+      <p class="noAccTxt">Não tem uma conta? <button class="createNewAcc" id="createAccountBtn" type="button">Crie uma conta</button></p>
+    </div>
+
+    <div id="registerMain" hidden>
+      <span class="logo" style="justify-self:center;">
+        <i><span class="fa-solid fa-code" aria-hidden="true"></span></i>
+        <span class="appName">Innovva Code</span>
+      </span>
+
+      <h1 style="font-size:1.5rem">Crie sua conta</h1>
+      <p class="muted">Cadastre seus dados para começar a usar o Innovva.</p>
+
+      <form id="registerForm" novalidate>
+        <div class="inputs authRegisterGrid">
+          <div>
+            <p class="inputTitle"><label for="regName">Nome</label></p>
+            <input id="regName" type="text" placeholder="Seu nome" autocomplete="given-name" maxlength="100">
+          </div>
+
+          <div>
+            <p class="inputTitle"><label for="regSurname">Sobrenome</label></p>
+            <input id="regSurname" type="text" placeholder="Seu sobrenome" autocomplete="family-name" maxlength="100">
+          </div>
+
+          <div class="full">
+            <p class="inputTitle"><label for="regEmail">E-mail</label></p>
+            <input id="regEmail" type="email" placeholder="seu@email.com" autocomplete="email">
+          </div>
+
+          <div class="full">
+            <p class="inputTitle"><label for="regPhone">Telefone</label></p>
+            <input id="regPhone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel" maxlength="15">
+          </div>
+
+          <div class="full">
+            <p class="inputTitle"><label for="regPassword">Senha</label></p>
+            <input id="regPassword" type="password" placeholder="Mínimo de 8 caracteres" autocomplete="new-password">
+          </div>
+        </div>
+
+        <label class="authCheck"><input id="acceptAge" type="checkbox"> Confirmo que tenho 18 anos ou mais.</label>
+        <label class="authCheck"><input id="acceptTerms" type="checkbox"> Aceito os Termos de Uso e a Política de Privacidade.</label>
+
+        <button class="btn p authPrimary" id="btnReg" type="submit">Criar conta</button>
+      </form>
+
+      <p class="noAccTxt"><button class="createNewAcc authBack" id="backToLoginBtn" type="button">← Voltar para o login</button></p>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <a class="logo ic-logo" href="/cloud/code/" aria-label="Innovva Code — início">
+      <i><span class="fa-solid fa-code" aria-hidden="true"></span></i>
+      <span class="appName">Innovva Code</span>
+    </a>
+    <div class="search"><input id="search" type="search" placeholder="Pesquisar repositórios..." aria-label="Pesquisar" autocomplete="off"></div>
+    <div class="tools">
+      <div class="seg" data-themeseg role="group" aria-label="Tema"></div>
+      <button class="av" id="avBtn" aria-label="Menu do usuário" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu" id="menu" hidden>
+        <div class="who"><b id="mName"></b><br><small class="muted" id="mEmail"></small></div>
+        <button data-acct>Minha conta</button>
+        <a class="ic-menu-link" href="/cloud/">Ir para o aCloud</a>
+        <button id="outBtn">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav aria-label="Navegação">
+      <a class="nb" href="/cloud/">🏠 <span>Início</span></a>
+      <a class="nb" href="/cloud/"><i class="fa-regular fa-image"></i><span>Minhas imagens</span></a>
+      <a class="nb" href="/cloud/code/" aria-current="page"><i class="fa-solid fa-code"></i><span>Código</span></a>
+      <div class="meter">
+        <b><i class="fa-solid fa-code-branch"></i> Seu código</b>
+        <p id="mCode" class="muted ic-meter-txt">Carregando…</p>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Aviso quando o schema.sql ainda não foi executado -->
+      <section id="setupNotice" class="ic-notice" hidden>
+        <div class="ic-empty-ico"><i class="fa-solid fa-database"></i></div>
+        <h2>Falta configurar o banco de dados</h2>
+        <p class="muted">As tabelas do Innovva Code ainda não existem neste projeto do Supabase. Abra o <b>SQL Editor</b>, cole o conteúdo de <code>cloud/code/schema.sql</code> e clique em <b>Run</b>. Depois recarregue esta página.</p>
+        <button class="btn p" id="btnRetrySetup" type="button"><i class="fa-solid fa-rotate-right"></i>&nbsp;Tentar novamente</button>
+      </section>
+
+      <!-- ============ PAINEL DE REPOSITÓRIOS ============ -->
+      <section id="viewDash" class="ic-view" hidden>
+        <div class="ic-head">
+          <div>
+            <h1>Innovva Code</h1>
+            <p class="muted">Seus projetos e códigos em um só lugar</p>
+          </div>
+          <button class="btn p cta" id="btnNewRepo" type="button"><i class="fa-solid fa-plus"></i> Novo repositório</button>
+        </div>
+
+        <div class="stats ic-stats">
+          <div class="stat"><i class="fa-regular fa-folder-open"></i> Repositórios<b id="sRepos">–</b></div>
+          <div class="stat"><i class="fa-regular fa-file-code"></i> Arquivos<b id="sFiles">–</b></div>
+          <div class="stat"><i class="fa-regular fa-clock"></i> Última modificação<b id="sLast">–</b></div>
+        </div>
+
+        <div class="ic-dash">
+          <div class="ic-dash-main">
+            <div class="tb">
+              <h2>Meus repositórios <span class="ic-count" id="repoCount" hidden></span></h2>
+              <div class="seg ic-filter" id="filterSeg" role="group" aria-label="Filtrar repositórios">
+                <button data-f="all" aria-pressed="true">Todos</button>
+                <button data-f="recent" aria-pressed="false">Recentes</button>
+                <button data-f="fav" aria-pressed="false">Favoritos</button>
+              </div>
+            </div>
+            <div class="ic-repolist" id="repoList" aria-live="polite"></div>
+          </div>
+
+          <aside class="ic-dash-side" aria-label="Atividade recente">
+            <section class="ic-panel">
+              <h3>Modificados recentemente</h3>
+              <div id="recentRepos"></div>
+            </section>
+            <section class="ic-panel">
+              <h3>Arquivos editados recentemente</h3>
+              <div id="recentFiles"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA DO REPOSITÓRIO ============ -->
+      <section id="viewRepo" class="ic-view" hidden>
+        <div class="ic-repo-head">
+          <div class="ic-crumb" role="navigation" aria-label="Caminho">
+            <a href="/cloud/code/" data-nav="dash">Repositórios</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <b id="rCrumb"></b>
+          </div>
+          <div class="ic-title">
+            <h1 id="rTitle"></h1>
+            <span class="ic-badge"><i class="fa-solid fa-lock"></i> Privado</span>
+            <button class="ib ic-star" id="rFav" type="button" aria-label="Favoritar" aria-pressed="false"><i class="fa-regular fa-star"></i></button>
+          </div>
+          <p class="ic-desc" id="rDesc"></p>
+          <p class="muted ic-meta" id="rMeta"></p>
+          <div class="ic-actions">
+            <div class="ic-dropwrap">
+              <button class="btn p" id="btnAdd" type="button" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-file-circle-plus"></i>&nbsp;Adicionar arquivo&nbsp;<i class="fa-solid fa-chevron-down ic-caret"></i></button>
+              <div class="menu ic-addmenu" id="addMenu" hidden>
+                <button id="btnAddNew" type="button"><i class="fa-regular fa-file"></i> Novo arquivo</button>
+                <button id="btnAddUpload" type="button"><i class="fa-solid fa-upload"></i> Enviar do computador</button>
+              </div>
+            </div>
+            <button class="btn" id="btnNewFolder" type="button"><i class="fa-regular fa-folder-closed"></i>&nbsp;Nova pasta</button>
+            <button class="btn ib" id="btnRepoSettings" type="button" aria-label="Configurações do repositório" title="Configurações"><i class="fa-solid fa-gear"></i></button>
+          </div>
+        </div>
+
+        <div class="ic-tabs" id="repoTabs" role="tablist" aria-label="Seções do repositório">
+          <button role="tab" data-tab="code" aria-selected="true"><i class="fa-solid fa-code"></i> Código</button>
+          <button role="tab" data-tab="history" aria-selected="false"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</button>
+          <button role="tab" data-tab="settings" aria-selected="false"><i class="fa-solid fa-gear"></i> Configurações</button>
+        </div>
+
+        <!-- Aba: Código -->
+        <div id="tabCode" class="ic-tabpanel" role="tabpanel">
+          <div class="ic-workspace">
+            <div class="ic-backdrop" id="expBackdrop" hidden></div>
+            <aside class="ic-explorer" id="explorer" aria-label="Explorador de arquivos">
+              <div class="ic-exp-head">
+                <b>Arquivos</b>
+                <span class="ic-exp-btns">
+                  <button class="ib" id="btnExpNewFile" type="button" title="Novo arquivo" aria-label="Novo arquivo"><i class="fa-regular fa-file"></i></button>
+                  <button class="ib" id="btnExpNewFolder" type="button" title="Nova pasta" aria-label="Nova pasta"><i class="fa-regular fa-folder-closed"></i></button>
+                  <button class="ib ic-only-narrow" id="btnExpClose" type="button" title="Fechar" aria-label="Fechar explorador"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+              </div>
+              <div class="ic-tree" id="tree" role="tree" aria-label="Arquivos do repositório"></div>
+            </aside>
+
+            <div class="ic-editor-panel" id="edPanel">
+              <div class="ic-ed-bar" id="edBar" hidden>
+                <button class="ib ic-only-narrow" id="edToggleExp" type="button" title="Arquivos" aria-label="Mostrar arquivos"><i class="fa-solid fa-folder-tree"></i></button>
+                <div class="ic-file-id">
+                  <div class="ic-path"><span id="edPath"></span><span class="ic-dirty" id="edDirty" hidden title="Alterações não salvas"><i class="fa-solid fa-circle"></i> Não salvo</span></div>
+                  <div class="ic-sub"><span id="edLang"></span><span class="ic-sep">•</span><span id="edSaved"></span><span class="ic-sep ic-hide-narrow">•</span><span id="edPos" class="ic-hide-narrow"></span></div>
+                </div>
+                <div class="ic-ed-tools">
+                  <button class="ib" id="edWrap" type="button" title="Quebra de linha" aria-label="Alternar quebra de linha" aria-pressed="false"><i class="fa-solid fa-text-width"></i></button>
+                  <button class="ib" id="edFull" type="button" title="Tela cheia" aria-label="Tela cheia"><i class="fa-solid fa-expand"></i></button>
+                  <button class="ib" id="edClose" type="button" title="Fechar arquivo" aria-label="Fechar arquivo"><i class="fa-solid fa-xmark"></i></button>
+                  <button class="btn p ic-save" id="edSave" type="button"><i class="fa-solid fa-floppy-disk"></i>&nbsp;<span>Salvar</span></button>
+                </div>
+              </div>
+              <div class="ic-ed-host" id="edHost" hidden></div>
+
+              <!-- Listagem da pasta (quando nenhum arquivo está aberto) -->
+              <div class="ic-dirview" id="dirView">
+                <div class="ic-dir-bar">
+                  <button class="ib ic-only-narrow" id="dirToggleExp" type="button" title="Arquivos" aria-label="Mostrar arquivos"><i class="fa-solid fa-folder-tree"></i></button>
+                  <div class="ic-dir-crumb" id="dirCrumb" role="navigation" aria-label="Pasta atual"></div>
+                </div>
+                <div id="dirList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: Histórico -->
+        <div id="tabHistory" class="ic-tabpanel" role="tabpanel" hidden>
+          <div class="ic-history">
+            <div class="ic-hist-list">
+              <div class="ic-hist-head">
+                <b id="histTitle">Versões anteriores</b>
+                <label class="ic-check" id="histFilterWrap" hidden><input type="checkbox" id="histFilter"> <span>Só do arquivo aberto</span></label>
+              </div>
+              <div id="histList"></div>
+            </div>
+            <div class="ic-hist-view">
+              <div class="ic-hv-empty" id="hvEmpty">
+                <div class="ic-empty-ico"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <p class="muted">Selecione uma versão para ver o conteúdo.</p>
+              </div>
+              <div id="hvBox" hidden>
+                <div class="ic-ed-bar">
+                  <button class="ib ic-only-narrow" id="hvBack" type="button" aria-label="Voltar à lista"><i class="fa-solid fa-arrow-left"></i></button>
+                  <div class="ic-file-id">
+                    <div class="ic-path"><span id="hvPath"></span></div>
+                    <div class="ic-sub"><span id="hvMeta"></span></div>
+                  </div>
+                  <div class="ic-ed-tools">
+                    <button class="btn p ic-save" id="hvRestore" type="button"><i class="fa-solid fa-rotate-left"></i>&nbsp;<span>Restaurar esta versão</span></button>
+                  </div>
+                </div>
+                <div class="ic-ed-host" id="hvHost"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: Configurações -->
+        <div id="tabSettings" class="ic-tabpanel" role="tabpanel" hidden>
+          <div class="ic-settings">
+            <form class="ic-panel" id="setForm" novalidate>
+              <h3>Informações do repositório</h3>
+              <label class="ic-field"><span>Nome</span><input id="setName" type="text" maxlength="100" autocomplete="off"></label>
+              <label class="ic-field"><span>Identificador (slug)</span><input id="setSlug" type="text" readonly tabindex="-1"><small class="muted">Gerado a partir do nome e usado no endereço do repositório.</small></label>
+              <label class="ic-field"><span>Descrição</span><textarea id="setDesc" rows="3" maxlength="500" placeholder="Para que serve este repositório?"></textarea></label>
+              <label class="ic-check"><input type="checkbox" id="setFav"> <span>Favorito</span></label>
+              <p class="ic-note"><i class="fa-solid fa-lock"></i> Repositório privado: somente você consegue ver o código.</p>
+              <p class="ic-err" id="setErr" role="alert" hidden></p>
+              <div class="ic-form-actions"><button class="btn p" id="btnSaveSettings" type="submit"><i class="fa-solid fa-floppy-disk"></i>&nbsp;Salvar alterações</button></div>
+            </form>
+
+            <section class="ic-panel ic-danger">
+              <h3>Zona de perigo</h3>
+              <p class="muted">Excluir o repositório apaga para sempre todos os arquivos e o histórico de versões. Esta ação não pode ser desfeita.</p>
+              <button class="btn ic-btn-danger" id="btnDeleteRepo" type="button"><i class="fa-regular fa-trash-can"></i>&nbsp;Excluir este repositório</button>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Novo repositório -->
+<dialog id="dlgRepo" aria-labelledby="nrTitle" class="ic-dialog">
+  <form id="repoForm" class="ic-dlg-body" novalidate>
+    <h2 id="nrTitle">Novo repositório</h2>
+    <label class="ic-field"><span>Nome do repositório</span><input id="nrName" type="text" maxlength="100" placeholder="Ex.: Meu site" autocomplete="off"></label>
+    <label class="ic-field"><span>Identificador (slug)</span><input id="nrSlug" type="text" readonly tabindex="-1" placeholder="gerado automaticamente"><small class="muted">Criado a partir do nome. Cada nome só pode existir uma vez na sua conta.</small></label>
+    <label class="ic-field"><span>Descrição <small class="muted">(opcional)</small></span><textarea id="nrDesc" rows="2" maxlength="500" placeholder="Para que serve este repositório?"></textarea></label>
+    <label class="ic-check"><input type="checkbox" id="nrReadme" checked> <span>Inicializar com um arquivo README.md</span></label>
+    <label class="ic-check"><input type="checkbox" id="nrFav"> <span>Adicionar aos favoritos</span></label>
+    <p class="ic-note"><i class="fa-solid fa-lock"></i> Privado por padrão: somente você consegue ver o código.</p>
+    <p class="ic-err" id="nrErr" role="alert" hidden></p>
+    <div class="ic-dlg-actions">
+      <button class="btn" id="nrCancel" type="button">Cancelar</button>
+      <button class="btn p" id="nrSubmit" type="submit">Criar repositório</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pergunta de texto (novo arquivo, nova pasta, renomear) -->
+<dialog id="dlgPrompt" aria-labelledby="pmTitle" class="ic-dialog">
+  <form id="pmForm" class="ic-dlg-body" novalidate>
+    <h2 id="pmTitle"></h2>
+    <label class="ic-field"><span id="pmLabel"></span><input id="pmInput" type="text" maxlength="500" autocomplete="off" spellcheck="false"><small class="muted" id="pmHint"></small></label>
+    <p class="ic-err" id="pmErr" role="alert" hidden></p>
+    <div class="ic-dlg-actions">
+      <button class="btn" id="pmCancel" type="button">Cancelar</button>
+      <button class="btn p" id="pmOk" type="submit">Criar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmação -->
+<dialog id="dlgConfirm" aria-labelledby="cfTitle" class="ic-dialog">
+  <div class="ic-dlg-body">
+    <h2 id="cfTitle"></h2>
+    <p class="muted" id="cfMsg"></p>
+    <label class="ic-field" id="cfTypeWrap" hidden><span id="cfTypeLabel"></span><input id="cfType" type="text" autocomplete="off" spellcheck="false"></label>
+    <div class="ic-dlg-actions">
+      <button class="btn" id="cfCancel" type="button">Cancelar</button>
+      <button class="btn" id="cfAlt" type="button" hidden></button>
+      <button class="btn p" id="cfOk" type="button">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="acct" aria-label="Minha conta"><div class="db">
+  <div class="av" id="acAv" style="width:72px;height:72px;font-size:1.8rem;display:grid;place-items:center;justify-self:center"></div>
+  <div style="text-align:center"><b id="acName"></b><br><span class="muted" id="acEmail"></span><br><small class="muted" id="acSince"></small></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span>Tema</span><div class="seg" data-themeseg role="group" aria-label="Tema"></div></div>
+  <button class="btn" id="acClose" type="button">Fechar</button>
+</div></dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<input type="file" id="uploadInput" multiple hidden>
+
+<noscript><p style="padding:24px">O Innovva Code precisa de JavaScript para funcionar.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/files/scripts/loading.js"></script>
+<script src="/files/scripts/login.js"></script>
+<script src="/cloud/code/vendor/codemirror.bundle.min.js" defer></script>
+<script src="/cloud/code/script.js" defer></script>
+</body>
+</html>
